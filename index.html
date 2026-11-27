@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Student Performance Analysis & Prediction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1f2a44;--muted:#6b7280;--line:#e5e7eb;--a:#4f7cac;--b:#2e9e6b;--c:#d98a2b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#171e2e;--text:#e8ecf4;--muted:#9aa3b5;--line:#2a3347;--a:#7fa8d6;--b:#4cc38a;--c:#e0a050;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#171e2e;--text:#e8ecf4;--muted:#9aa3b5;--line:#2a3347;--a:#7fa8d6;--b:#4cc38a;--c:#e0a050;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:15px;margin:22px 0 10px}h3{font-size:13px;margin:0 0 8px}
+.sub,.k,.s,.note{color:var(--muted)}.sub{margin:0 0 6px}.k,.s{font-size:12px}.note{font-size:12px;margin-top:20px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.v{font-size:24px;font-weight:600}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.g3{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+select,input,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+button{cursor:pointer}input[type=range]{width:100%;padding:0;accent-color:var(--a)}
+svg{width:100%;height:auto;display:block}.gl{stroke:var(--line)}.ax{fill:var(--muted);font-size:10px}
+.sc{overflow:auto;max-height:340px}table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:12px;position:sticky;top:0;background:var(--card)}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:12px}.sl label{display:block;color:var(--muted);font-size:12px}
+@media(max-width:760px){.sl{grid-template-columns:1fr}}
+.res{font-size:28px;font-weight:600;color:var(--b)}
+</style></head><body><div class="wrap">
+<h1>Student Performance Analysis & Prediction</h1>
+<p class="sub">Web preview of the Python + Streamlit project · sample data</p>
+<h2>Overview</h2><div class="cards" id="cards"></div>
+<div style="height:10px"></div>
+<div class="card sc"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+<h2>Graphs</h2>
+<div class="g3"><div class="card"><h3>Average marks by subject</h3><svg id="c1" viewBox="0 0 300 200"></svg></div>
+<div class="card"><h3>Students per grade</h3><svg id="c2" viewBox="0 0 300 200"></svg></div>
+<div class="card"><h3>Study hours vs final marks</h3><svg id="c3" viewBox="0 0 300 200"></svg></div></div>
+<h2>Student report</h2>
+<div class="card"><select id="sel"></select><p id="rep" style="margin:10px 0 6px"></p><svg id="c4" viewBox="0 0 400 150"></svg></div>
+<h2>Predict final marks</h2>
+<div class="card"><div class="sl">
+<label>Study hours per day: <b id="o1">4</b><input id="s1" type="range" min="1" max="8" step="0.5" value="4"></label>
+<label>Attendance (%): <b id="o2">80</b><input id="s2" type="range" min="50" max="100" value="80"></label>
+<label>Previous marks: <b id="o3">65</b><input id="s3" type="range" min="30" max="100" value="65"></label></div>
+<div class="k">Predicted final marks</div><div class="res" id="res"></div>
+<div class="s">Linear Regression trained on the same CSV, using the three sliders as inputs.</div></div>
+<p class="note">This page is a static web preview. The real project runs in Python with Streamlit (see the GitHub repo). Data is made up.</p></div>
+<script>
+const D={"rows": [["Aarav", 2.7, 94, 48, 61, 57, 62, 52], ["Diya", 5.1, 98, 40, 68, 61, 70, 63], ["Rohan", 2.6, 90, 74, 72, 69, 77, 67], ["Sneha", 7.0, 74, 80, 79, 75, 63, 73], ["Kiran", 5.7, 64, 50, 67, 50, 58, 59], ["Meera", 6.5, 77, 70, 74, 75, 74, 72], ["Arjun", 6.1, 96, 68, 73, 80, 72, 79], ["Priya", 1.3, 91, 53, 51, 58, 47, 48], ["Vikram", 3.9, 84, 76, 74, 69, 74, 66], ["Ananya", 2.6, 81, 83, 60, 68, 79, 70], ["Harsh", 5.7, 70, 84, 84, 85, 85, 77], ["Kavya", 1.7, 73, 80, 71, 61, 62, 63], ["Nikhil", 1.9, 90, 94, 77, 64, 73, 72], ["Pooja", 6.6, 86, 49, 63, 63, 53, 60], ["Rahul", 1.3, 99, 88, 72, 64, 71, 64], ["Isha", 7.2, 77, 72, 63, 71, 62, 72], ["Karthik", 1.5, 98, 74, 54, 61, 57, 58], ["Divya", 5.3, 69, 84, 67, 67, 68, 67], ["Manoj", 7.7, 84, 64, 80, 76, 84, 74], ["Lavanya", 7.1, 95, 46, 74, 66, 71, 68], ["Suresh", 5.4, 75, 59, 60, 68, 61, 62], ["Tanvi", 4.8, 60, 90, 78, 70, 60, 70], ["Deepak", 3.6, 97, 80, 78, 78, 68, 68], ["Swathi", 4.3, 82, 78, 76, 61, 79, 71], ["Ravi", 1.4, 61, 63, 50, 45, 54, 46], ["Nisha", 5.2, 71, 63, 61, 69, 58, 60], ["Varun", 3.1, 84, 46, 44, 62, 48, 54], ["Bhavya", 3.2, 74, 81, 65, 68, 63, 68], ["Sanjay", 5.7, 66, 46, 56, 53, 60, 56], ["Keerthi", 6.7, 70, 45, 68, 54, 66, 58], ["Ajay", 4.2, 74, 90, 75, 65, 69, 69], ["Sowmya", 6.6, 96, 51, 72, 82, 64, 72], ["Mohan", 6.6, 82, 77, 72, 79, 71, 73], ["Anitha", 4.3, 100, 66, 74, 69, 57, 66], ["Pranav", 7.4, 69, 52, 68, 65, 62, 59], ["Jyothi", 4.9, 74, 42, 62, 55, 63, 56], ["Teja", 3.4, 74, 95, 76, 67, 61, 68], ["Mounika", 6.7, 62, 42, 66, 56, 63, 60]], "coef": [3.0732328281417103, 0.24090079291255495, 0.39811379692180643], "b": 4.374659914248241},$=s=>document.querySelector(s),H=["Name","Study_Hours","Attendance","Previous_Marks","Maths","Science","English","Final_Marks"];
+const rows=D.rows.map(r=>{const avg=Math.round((r[4]+r[5]+r[6])/3*10)/10;return r.concat([avg,avg>=85?'A':avg>=70?'B':avg>=55?'C':'D'])});
+const avgAll=rows.reduce((s,r)=>s+r[8],0)/rows.length;
+$('#cards').innerHTML=[['Students',rows.length],['Class average',avgAll.toFixed(1)],['Highest average',Math.max(...rows.map(r=>r[8]))]].map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('');
+$('#th').innerHTML=H.concat(['Average','Grade']).map(h=>`<th>${h.replace('_',' ')}</th>`).join('');
+$('#tb').innerHTML=rows.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('');
+function bars(id,labels,vals,max,col){let g='',n=vals.length,w=260/n;
+for(let i=0;i<=4;i++){const y=170-140*i/4;g+=`<line class="gl" x1="30" x2="295" y1="${y}" y2="${y}"/><text class="ax" x="26" y="${y+3}" text-anchor="end">${Math.round(max*i/4)}</text>`}
+vals.forEach((v,i)=>{const h=140*v/max,x=34+i*w;g+=`<rect x="${x+w*.15}" y="${170-h}" width="${w*.7}" height="${h}" rx="3" fill="${col}"><title>${labels[i]}: ${v}</title></rect><text class="ax" x="${x+w/2}" y="188" text-anchor="middle">${labels[i]}</text><text class="ax" x="${x+w/2}" y="${166-h}" text-anchor="middle">${v}</text>`});
+$(id).innerHTML=g}
+const sub=['Maths','Science','English'].map((s,i)=>Math.round(rows.reduce((a,r)=>a+r[4+i],0)/rows.length*10)/10);
+bars('#c1',['Maths','Science','English'],sub,100,'var(--a)');
+const gc=['A','B','C','D'].map(g=>rows.filter(r=>r[9]===g).length);bars('#c2',['A','B','C','D'],gc,Math.max(...gc)+2,'var(--b)');
+let sc='';for(let i=0;i<=4;i++){const y=170-140*i/4;sc+=`<line class="gl" x1="30" x2="295" y1="${y}" y2="${y}"/><text class="ax" x="26" y="${y+3}" text-anchor="end">${i*25}</text>`}
+for(let h=0;h<=8;h+=2)sc+=`<text class="ax" x="${30+265*h/8}" y="188" text-anchor="middle">${h}</text>`;
+rows.forEach(r=>{sc+=`<circle cx="${30+265*r[1]/8}" cy="${170-140*r[7]/100}" r="4" fill="var(--c)" opacity=".8"><title>${r[0]}: ${r[1]} h, ${r[7]} marks</title></circle>`});$('#c3').innerHTML=sc;
+$('#sel').innerHTML=rows.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('');
+function rep(){const r=rows[+$('#sel').value];$('#rep').innerHTML=`<b>Average:</b> ${r[8]} &nbsp;|&nbsp; <b>Grade:</b> ${r[9]}`;
+let g='';['Maths','Science','English'].forEach((s,i)=>{const w=3.2*r[4+i],y=10+i*45;g+=`<text class="ax" x="0" y="${y+18}">${s}</text><rect x="60" y="${y}" width="${w}" height="26" rx="3" fill="var(--a)"/><text class="ax" x="${64+w}" y="${y+18}">${r[4+i]}</text>`});$('#c4').innerHTML=g}
+$('#sel').onchange=rep;rep();
+function pred(){const v=[+$('#s1').value,+$('#s2').value,+$('#s3').value];['#o1','#o2','#o3'].forEach((o,i)=>$(o).textContent=v[i]);
+const p=D.b+v.reduce((s,x,i)=>s+x*D.coef[i],0);$('#res').textContent=Math.round(Math.max(0,Math.min(100,p))*10)/10}
+['#s1','#s2','#s3'].forEach(s=>$(s).oninput=pred);pred();
+</script></body></html>
